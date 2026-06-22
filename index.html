@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHC Incorrect Use Decision Tool</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f7f7f5;
+    --bg-info: #e6f1fb;
+    --bg-success: #eaf3de;
+    --bg-warning: #faeeda;
+    --bg-danger: #fcebeb;
+    --text: #1a1a1a;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --text-info: #185fa5;
+    --text-success: #3b6d11;
+    --text-warning: #854f0b;
+    --text-danger: #a32d2d;
+    --border: rgba(0,0,0,0.12);
+    --border-med: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg-secondary: #252523;
+      --bg-info: #0c447c;
+      --bg-success: #27500a;
+      --bg-warning: #633806;
+      --bg-danger: #791f1f;
+      --text: #f0ede8;
+      --text-secondary: #b4b2a9;
+      --text-tertiary: #888780;
+      --text-info: #85b7eb;
+      --text-success: #c0dd97;
+      --text-warning: #fac775;
+      --text-danger: #f09595;
+      --border: rgba(255,255,255,0.12);
+      --border-med: rgba(255,255,255,0.22);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-secondary);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .method-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .mtab {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border-med);
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--text-secondary);
+    font-family: var(--font);
+    transition: all 0.15s;
+  }
+
+  .mtab:hover { background: var(--bg-secondary); }
+
+  .mtab.active {
+    background: var(--bg-info);
+    color: var(--text-info);
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  .field { margin-bottom: 1.1rem; }
+
+  label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+
+  select, input[type="datetime-local"], input[type="number"] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 0.5px solid var(--border-med);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  select:focus, input:focus {
+    outline: none;
+    border-color: var(--text-info);
+    box-shadow: 0 0 0 3px rgba(24,95,165,0.12);
+  }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  @media (max-width: 500px) { .row2 { grid-template-columns: 1fr; } }
+
+  .info-box {
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+
+  .info-blue { background: var(--bg-info); color: var(--text-info); }
+  .info-warn { background: var(--bg-warning); color: var(--text-warning); }
+  .info-danger { background: var(--bg-danger); color: var(--text-danger); }
+  .info-ok { background: var(--bg-success); color: var(--text-success); }
+
+  .time-display {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 5px;
+    margin-bottom: 4px;
+  }
+
+  .time-display strong { color: var(--text); }
+
+  .toggle-group { display: flex; gap: 6px; margin-top: 5px; }
+
+  .tog {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border-med);
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--text-secondary);
+    font-family: var(--font);
+    transition: all 0.15s;
+  }
+
+  .tog.sel-yes { background: var(--bg-danger); color: var(--text-danger); border-color: transparent; font-weight: 600; }
+  .tog.sel-no { background: var(--bg-success); color: var(--text-success); border-color: transparent; font-weight: 600; }
+
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.25rem 0; }
+
+  .result-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .result-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+
+  .ec-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .ec-no { background: var(--bg-success); color: var(--text-success); }
+  .ec-consider { background: var(--bg-warning); color: var(--text-warning); }
+  .ec-danger { background: var(--bg-danger); color: var(--text-danger); }
+
+  .action-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+  .action-list li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+    align-items: flex-start;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .dot-ok { background: #639922; }
+  .dot-warn { background: #ba7517; }
+  .dot-danger { background: #e24b4a; }
+
+  .note {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-top: 12px;
+    line-height: 1.6;
+    border-left: 2px solid var(--border-med);
+    padding-left: 10px;
+  }
+
+  .hidden { display: none !important; }
+
+  footer {
+    margin-top: 2rem;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  footer a { color: var(--text-info); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>CHC Incorrect Use — Decision Tool</h1>
+    <p>Based on FSRH CEU Guidance: Recommended Actions after Incorrect Use of Combined Hormonal Contraception (March 2020, amended July 2021). For monophasic EE COC in 21/7 regimens only — does not apply to Eloine, Zoely, Qlaira, or estetrol-containing pills.</p>
+  </header>
+
+  <div class="card">
+    <div class="method-tabs">
+      <button class="mtab active" onclick="setMethod('pill',this)">Combined pill (COC)</button>
+      <button class="mtab" onclick="setMethod('ring',this)">Vaginal ring (CVR)</button>
+      <button class="mtab" onclick="setMethod('patch',this)">Patch (CTP)</button>
+    </div>
+
+    <!-- PILL -->
+    <div id="pill-section">
+      <div class="field">
+        <label>What happened?</label>
+        <select id="situation" onchange="compute()">
+          <option value="">— select —</option>
+          <option value="late-restart">Late restart after HFI</option>
+          <option value="missed">Missed pill(s) during active pill-taking</option>
+          <option value="7plus">More than 7 consecutive pills missed</option>
+        </select>
+      </div>
+
+      <div id="late-restart-inputs" class="hidden">
+        <div class="info-box info-blue">Enter when the last active pill was taken and the current date/time. The HFI clock starts 24 hours after the last pill.</div>
+        <div class="row2">
+          <div class="field">
+            <label>Last pill taken (date &amp; time)</label>
+            <input type="datetime-local" id="last-pill" oninput="compute()">
+          </div>
+          <div class="field">
+            <label>Current date &amp; time</label>
+            <input type="datetime-local" id="now-pill" oninput="compute()">
+          </div>
+        </div>
+        <div id="hfi-calc-display" class="hidden time-display"></div>
+        <div class="field hidden" id="upsi-late-field">
+          <label>Has UPSI occurred during or after the HFI?</label>
+          <div class="toggle-group">
+            <button class="tog" id="upsi-late-yes" onclick="setTog('upsi-late','yes')">Yes</button>
+            <button class="tog" id="upsi-late-no" onclick="setTog('upsi-late','no')">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="missed-inputs" class="hidden">
+        <div class="row2">
+          <div class="field">
+            <label>Last pill taken (date &amp; time)</label>
+            <input type="datetime-local" id="last-pill-missed" oninput="compute()">
+          </div>
+          <div class="field">
+            <label>Current date &amp; time</label>
+            <input type="datetime-local" id="now-missed" oninput="compute()">
+          </div>
+        </div>
+        <div id="missed-calc-display" class="hidden time-display" style="margin-bottom:10px"></div>
+        <div class="field">
+          <label>Which pill number in the pack was last taken? (1 = first pill after HFI)</label>
+          <input type="number" id="pill-number" min="1" max="21" placeholder="e.g. 7" oninput="compute()">
+          <div class="time-display hidden" id="week-display" style="margin-top:5px"></div>
+        </div>
+        <div class="field hidden" id="upsi-missed-field">
+          <label>Has UPSI occurred during the HFI or week 1?</label>
+          <div class="toggle-group">
+            <button class="tog" id="upsi-missed-yes" onclick="setTog('upsi-missed','yes')">Yes</button>
+            <button class="tog" id="upsi-missed-no" onclick="setTog('upsi-missed','no')">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pill-result" class="hidden"></div>
+    </div>
+
+    <!-- RING -->
+    <div id="ring-section" class="hidden">
+      <div class="field">
+        <label>What happened?</label>
+        <select id="ring-sit" onchange="computeRing()">
+          <option value="">— select —</option>
+          <option value="late-restart">Late restart after HFI (ring not reinserted on time)</option>
+          <option value="short-removal">Unscheduled removal for less than 48 hours</option>
+          <option value="long-removal">Unscheduled removal for 48 hours or more</option>
+          <option value="overuse-28">Same ring used 21–28 days (forgot to remove at day 21)</option>
+          <option value="overuse-35">Same ring used more than 4 weeks up to 5 weeks</option>
+          <option value="overuse-5plus">Same ring used more than 5 weeks</option>
+        </select>
+      </div>
+
+      <div id="ring-time-inputs" class="hidden">
+        <div class="info-box info-blue">For the ring and patch, the HFI clock starts at the moment of removal (not 24 hours later).</div>
+        <div class="row2">
+          <div class="field">
+            <label>Ring removed (date &amp; time)</label>
+            <input type="datetime-local" id="ring-removed" oninput="computeRing()">
+          </div>
+          <div class="field">
+            <label>Current date &amp; time</label>
+            <input type="datetime-local" id="now-ring" oninput="computeRing()">
+          </div>
+        </div>
+        <div id="ring-calc-display" class="hidden time-display" style="margin-bottom:10px"></div>
+      </div>
+
+      <div class="field hidden" id="ring-week-field">
+        <label>Which week of ring use?</label>
+        <select id="ring-week" onchange="computeRing()">
+          <option value="">— select —</option>
+          <option value="1">Week 1 after HFI</option>
+          <option value="2-3">Week 2 or 3 after HFI</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="ring-upsi-field">
+        <label>Has UPSI occurred during or after the HFI?</label>
+        <div class="toggle-group">
+          <button class="tog" id="ring-upsi-yes" onclick="setTog('ring-upsi','yes')">Yes</button>
+          <button class="tog" id="ring-upsi-no" onclick="setTog('ring-upsi','no')">No</button>
+        </div>
+      </div>
+      <div id="ring-result" class="hidden"></div>
+    </div>
+
+    <!-- PATCH -->
+    <div id="patch-section" class="hidden">
+      <div class="field">
+        <label>What happened?</label>
+        <select id="patch-sit" onchange="computePatch()">
+          <option value="">— select —</option>
+          <option value="late-restart">Late restart after HFI (≥8 days since removal)</option>
+          <option value="short-detach">Detachment or overuse for less than 48 hours</option>
+          <option value="long-detach">Detachment or overuse for 48 hours or more</option>
+        </select>
+      </div>
+
+      <div id="patch-time-inputs" class="hidden">
+        <div class="info-box info-blue">For the patch, the HFI clock starts at the moment of removal.</div>
+        <div class="row2">
+          <div class="field">
+            <label>Patch removed (date &amp; time)</label>
+            <input type="datetime-local" id="patch-removed" oninput="computePatch()">
+          </div>
+          <div class="field">
+            <label>Current date &amp; time</label>
+            <input type="datetime-local" id="now-patch" oninput="computePatch()">
+          </div>
+        </div>
+        <div id="patch-calc-display" class="hidden time-display" style="margin-bottom:10px"></div>
+      </div>
+
+      <div class="field hidden" id="patch-week-field">
+        <label>Which week of patch use?</label>
+        <select id="patch-week" onchange="computePatch()">
+          <option value="">— select —</option>
+          <option value="1">Week 1 after HFI</option>
+          <option value="2-3">Week 2 or 3 after HFI</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="patch-upsi-field">
+        <label>Has UPSI occurred during or after the HFI?</label>
+        <div class="toggle-group">
+          <button class="tog" id="patch-upsi-yes" onclick="setTog('patch-upsi','yes')">Yes</button>
+          <button class="tog" id="patch-upsi-no" onclick="setTog('patch-upsi','no')">No</button>
+        </div>
+      </div>
+      <div id="patch-result" class="hidden"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Based on <a href="https://www.fsrh.org/documents/fsrh-ceu-guidance-recommended-actions-after-incorrect-use-of/" target="_blank">FSRH CEU Guidance March 2020 (amended July 2021)</a>.</p>
+    <p style="margin-top:4px">For clinical decision support only. Always refer to current FSRH guidelines. Not a substitute for clinical judgement.</p>
+  </footer>
+
+</div>
+
+<script>
+const togs = {};
+let method = 'pill';
+
+function setMethod(m, btn) {
+  method = m;
+  document.querySelectorAll('.mtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['pill','ring','patch'].forEach(x => show(x+'-section', x === m));
+}
+
+function show(id, v) { document.getElementById(id).classList.toggle('hidden', !v); }
+function val(id) { return document.getElementById(id).value; }
+
+function setTog(key, v) {
+  togs[key] = v;
+  ['yes','no'].forEach(x => {
+    const el = document.getElementById(key+'-'+x);
+    if (el) { el.classList.remove('sel-yes','sel-no'); }
+  });
+  const el = document.getElementById(key+'-'+v);
+  if (el) el.classList.add(v === 'yes' ? 'sel-yes' : 'sel-no');
+  if (method === 'pill') compute();
+  if (method === 'ring') computeRing();
+  if (method === 'patch') computePatch();
+}
+
+function diffHours(a, b) { return (b - a) / 3600000; }
+
+function fmtDT(dt) {
+  const d = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()];
+  return d + ' ' + dt.toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+}
+
+function renderResult(id, ecStatus, ecLabel, actions, note) {
+  const el = document.getElementById(id);
+  const ecC = ecStatus === 'no' ? 'ec-no' : ecStatus === 'consider' ? 'ec-consider' : 'ec-danger';
+  const items = actions.map(([t, txt]) => `<li><span class="dot dot-${t}"></span>${txt}</li>`).join('');
+  el.innerHTML = `<hr class="divider"><div class="result-card"><div class="result-title">Recommended action</div><span class="ec-badge ${ecC}">${ecLabel}</span><ul class="action-list">${items}</ul>${note ? `<p class="note">${note}</p>` : ''}</div>`;
+  el.classList.remove('hidden');
+}
+
+function compute() {
+  const sit = val('situation');
+  show('late-restart-inputs', sit === 'late-restart');
+  show('missed-inputs', sit === 'missed');
+  show('pill-result', false);
+
+  if (sit === '7plus') {
+    renderResult('pill-result','danger','Consider EC',[
+      ['danger','Manage as new start contraception'],
+      ['warn','Consider immediate pregnancy test'],
+      ['warn','Quick start new COC pack (or consider other effective contraception)'],
+      ['warn','Use condoms or avoid sex until 7 consecutive pills taken'],
+      ['warn','Consider follow-up pregnancy test']
+    ], null);
+    return;
+  }
+
+  if (sit === 'late-restart') {
+    const lp = document.getElementById('last-pill').value;
+    const nw = document.getElementById('now-pill').value;
+    show('hfi-calc-display', false);
+    show('upsi-late-field', false);
+    if (!lp || !nw) return;
+    const lpDT = new Date(lp), nwDT = new Date(nw);
+    const hfiStart = new Date(lpDT.getTime() + 24 * 3600000);
+    const hoursElapsed = diffHours(hfiStart, nwDT);
+    const daysElapsed = (hoursElapsed / 24).toFixed(1);
+    const deadline = new Date(hfiStart.getTime() + 8 * 24 * 3600000);
+    const isLate = nwDT >= deadline;
+    const disp = document.getElementById('hfi-calc-display');
+    disp.classList.remove('hidden');
+    disp.innerHTML = `HFI started: <strong>${fmtDT(hfiStart)}</strong> &nbsp;|&nbsp; Elapsed: <strong>${daysElapsed} days</strong> &nbsp;|&nbsp; Restart deadline: <strong>${fmtDT(deadline)}</strong>`;
+    if (!isLate) {
+      renderResult('pill-result','no','Not a late restart — no action needed',[
+        ['ok', `Restart before ${fmtDT(deadline)} — no additional action required`],
+        ['ok','Continue pills at usual time']
+      ], 'The 9-day threshold has not been reached. HFI clock starts 24 hours after the last pill.');
+      return;
+    }
+    show('upsi-late-field', true);
+    if (!togs['upsi-late']) return;
+    const upsi = togs['upsi-late'] === 'yes';
+    renderResult('pill-result', upsi ? 'consider' : 'no', upsi ? 'Consider EC' : 'EC not required',[
+      ['warn','Take the most recent missed pill as soon as possible'],
+      ['ok','Continue remaining pills at the usual time'],
+      ['warn','Use condoms or avoid sex until 7 consecutive pills taken'],
+      ['warn','Consider follow-up pregnancy test']
+    ], `Late restart confirmed: ${daysElapsed} days since HFI started (threshold is 9 days). HFI clock starts 24 hours after last pill.`);
+    return;
+  }
+
+  if (sit === 'missed') {
+    const lp = document.getElementById('last-pill-missed').value;
+    const nw = document.getElementById('now-missed').value;
+    const pNum = parseInt(document.getElementById('pill-number').value);
+    show('missed-calc-display', false);
+    show('week-display', false);
+    show('upsi-missed-field', false);
+    show('pill-result', false);
+    if (!lp || !nw) return;
+    const lpDT = new Date(lp), nwDT = new Date(nw);
+    const hoursSince = diffHours(lpDT, nwDT);
+    const disp = document.getElementById('missed-calc-display');
+    disp.classList.remove('hidden');
+    disp.innerHTML = `Time since last pill: <strong>${hoursSince.toFixed(1)} hours</strong>`;
+
+    let missedCount, missedLabel;
+    if (hoursSince < 48) {
+      renderResult('pill-result','no','Less than 48 hours — not a missed pill',[
+        ['ok','Take the pill as soon as possible'],
+        ['ok','Continue remaining pills at the usual time'],
+        ['ok','No additional contraceptive precaution required']
+      ], 'A pill is only "missed" if ≥48 hours since last pill taken. Less than 48 hours = late pill only.');
+      return;
+    } else if (hoursSince < 72) {
+      missedCount = 1;
+      missedLabel = '1 pill missed (48 to <72 hours)';
+    } else {
+      const pills = Math.floor((hoursSince - 24) / 24);
+      missedCount = Math.min(pills, 7);
+      missedLabel = `${missedCount} pill${missedCount > 1 ? 's' : ''} missed (≥72 hours)`;
+      if (hoursSince >= (7 * 24 + 48)) {
+        renderResult('pill-result','danger','Consider EC',[
+          ['danger','Manage as new start contraception'],
+          ['warn','Consider immediate pregnancy test'],
+          ['warn','Quick start new COC pack (or consider other effective contraception)'],
+          ['warn','Use condoms or avoid sex until 7 consecutive pills taken'],
+          ['warn','Consider follow-up pregnancy test']
+        ], `Time since last pill: ${hoursSince.toFixed(0)} hours — more than 7 consecutive pills missed.`);
+        return;
+      }
+    }
+
+    const wkDisp = document.getElementById('week-display');
+    if (pNum >= 1 && pNum <= 21) {
+      const week = pNum <= 7 ? 1 : pNum <= 14 ? 2 : 3;
+      wkDisp.classList.remove('hidden');
+      wkDisp.innerHTML = `Pill ${pNum} = <strong>Week ${week}</strong> of the pack`;
+
+      if (missedCount === 1) {
+        if (week === 1) {
+          renderResult('pill-result','no','EC not required*',[
+            ['ok','Take the missed pill as soon as possible'],
+            ['ok','Continue remaining pills at the usual time'],
+            ['ok','No additional contraceptive precaution required*']
+          ], `*Only if consistent, correct use earlier in week 1 AND the 7 days prior to the HFI. ${missedLabel}.`);
+        } else {
+          renderResult('pill-result','no','EC not required**',[
+            ['ok','Take the missed pill as soon as possible'],
+            ['ok','Continue remaining pills at the usual time'],
+            ['ok','No additional contraceptive precaution required**']
+          ], `**Only if consistent, correct use in the previous 7 days. ${missedLabel}.`);
+        }
+      } else {
+        if (week === 1) {
+          show('upsi-missed-field', true);
+          if (!togs['upsi-missed']) return;
+          const upsi = togs['upsi-missed'] === 'yes';
+          renderResult('pill-result', upsi ? 'consider' : 'no', upsi ? 'Consider EC' : 'EC not required (if no UPSI during HFI/week 1)',[
+            ['warn','Take the most recent missed pill as soon as possible'],
+            ['ok','Continue remaining pills at the usual time'],
+            ['warn','Use condoms or avoid sex until 7 consecutive pills taken'],
+            ['warn','Consider follow-up pregnancy test']
+          ], `${missedLabel}. Consider EC if UPSI during HFI or week 1. First pill after HFI must have been taken correctly; if not, manage as late restart.`);
+        } else {
+          renderResult('pill-result','no','EC not required**',[
+            ['warn','Take the most recent missed pill as soon as possible'],
+            ['ok','Continue remaining pills at the usual time'],
+            ['warn','If 2+ pills missed in the 7 days before a scheduled HFI — omit the HFI'],
+            ['warn','Use condoms or avoid sex until 7 consecutive pills taken']
+          ], `**If consistent, correct use in the previous 7 days. ${missedLabel}. Omit HFI rule is overcautious but recommended as a back-up.`);
+        }
+      }
+    }
+  }
+}
+
+function computeRing() {
+  const sit = val('ring-sit');
+  show('ring-time-inputs', sit === 'late-restart');
+  show('ring-week-field', sit === 'short-removal' || sit === 'long-removal');
+  show('ring-upsi-field', false);
+  show('ring-result', false);
+
+  if (sit === 'late-restart') {
+    const rm = document.getElementById('ring-removed').value;
+    const nw = document.getElementById('now-ring').value;
+    show('ring-calc-display', false);
+    if (!rm || !nw) return;
+    const rmDT = new Date(rm), nwDT = new Date(nw);
+    const hours = diffHours(rmDT, nwDT);
+    const days = (hours / 24).toFixed(1);
+    const deadline = new Date(rmDT.getTime() + 7 * 24 * 3600000);
+    const isLate = hours >= (8 * 24);
+    const disp = document.getElementById('ring-calc-display');
+    disp.classList.remove('hidden');
+    disp.innerHTML = `Ring removed: <strong>${fmtDT(rmDT)}</strong> &nbsp;|&nbsp; Elapsed: <strong>${days} days</strong> &nbsp;|&nbsp; Reinsert deadline: <strong>${fmtDT(deadline)}</strong>`;
+    if (!isLate) {
+      renderResult('ring-result','no','Not a late restart — no action needed',[
+        ['ok', `Reinsert before ${fmtDT(deadline)} — 8-day threshold not yet reached`],
+        ['ok','Keep ring in until scheduled ring removal day']
+      ], 'HFI clock starts at moment of removal for the ring.');
+      return;
+    }
+    show('ring-upsi-field', true);
+    if (!togs['ring-upsi']) return;
+    const upsi = togs['ring-upsi'] === 'yes';
+    renderResult('ring-result', upsi ? 'consider' : 'no', upsi ? 'Consider EC' : 'EC not required',[
+      ['warn','Insert ring as soon as possible'],
+      ['ok','Keep ring in until scheduled ring removal day'],
+      ['warn','Use condoms or avoid sex until ring used for 7 consecutive days'],
+      ['warn','Consider follow-up pregnancy test']
+    ], `Late restart confirmed: ${days} days elapsed (threshold is 8 days).`);
+    return;
+  }
+
+  if (sit === 'overuse-28') {
+    renderResult('ring-result','no','EC not required (if ring in situ day 21–28)',[
+      ['ok','Start HFI if scheduled and insert new ring at end, OR insert new ring now'],
+      ['ok','No additional precaution if ring consistently in situ from day 21–28']
+    ], null); return;
+  }
+  if (sit === 'overuse-35') {
+    renderResult('ring-result','no','EC not required (if correct use last 7 days)',[
+      ['warn','Omit the HFI'],
+      ['warn','Insert new ring as soon as possible'],
+      ['warn','Use condoms or avoid sex for 7 consecutive days with new ring']
+    ], null); return;
+  }
+  if (sit === 'overuse-5plus') {
+    renderResult('ring-result','consider','Consider EC if UPSI in week 5 or later',[
+      ['danger','Consider immediate pregnancy test'],
+      ['warn','Omit the HFI'],
+      ['warn','Insert new ring as soon as possible'],
+      ['warn','Use condoms or avoid sex for 7 consecutive days with new ring'],
+      ['warn','Consider follow-up pregnancy test']
+    ], null); return;
+  }
+
+  const week = val('ring-week');
+  if (!week) return;
+  if (sit === 'short-removal') {
+    renderResult('ring-result','no', week === '1' ? 'EC not required*' : 'EC not required**',[
+      ['ok','Insert ring as soon as possible'],
+      ['ok','Keep ring in until scheduled ring removal day'],
+      ['ok','No additional contraceptive precaution required']
+    ], week === '1' ? '*If correct use earlier in week 1 and 7 days prior to HFI.' : '**If correct use in the previous 7 days.');
+    return;
+  }
+  if (sit === 'long-removal') {
+    if (week === '1') {
+      show('ring-upsi-field', true);
+      if (!togs['ring-upsi']) return;
+      const upsi = togs['ring-upsi'] === 'yes';
+      renderResult('ring-result', upsi ? 'consider' : 'no', upsi ? 'Consider EC' : 'EC not required',[
+        ['warn','Insert ring as soon as possible'],
+        ['ok','Keep ring in until scheduled ring removal day'],
+        ['warn','Use condoms or avoid sex until new ring used for 7 consecutive days'],
+        ['warn','Consider follow-up pregnancy test']
+      ], 'Consider EC if UPSI during HFI or week 1.');
+    } else {
+      renderResult('ring-result','no','EC not required (if correct use previous 7 days)',[
+        ['warn','Insert ring as soon as possible'],
+        ['ok','Keep ring in until scheduled ring removal day'],
+        ['warn','If removal ≥48h in the week before scheduled HFI — omit the HFI'],
+        ['warn','Use condoms or avoid sex until new ring used for 7 consecutive days']
+      ], null);
+    }
+  }
+}
+
+function computePatch() {
+  const sit = val('patch-sit');
+  show('patch-time-inputs', sit === 'late-restart');
+  show('patch-week-field', sit === 'short-detach' || sit === 'long-detach');
+  show('patch-upsi-field', false);
+  show('patch-result', false);
+
+  if (sit === 'late-restart') {
+    const rm = document.getElementById('patch-removed').value;
+    const nw = document.getElementById('now-patch').value;
+    show('patch-calc-display', false);
+    if (!rm || !nw) return;
+    const rmDT = new Date(rm), nwDT = new Date(nw);
+    const hours = diffHours(rmDT, nwDT);
+    const days = (hours / 24).toFixed(1);
+    const deadline = new Date(rmDT.getTime() + 7 * 24 * 3600000);
+    const isLate = hours >= (8 * 24);
+    const disp = document.getElementById('patch-calc-display');
+    disp.classList.remove('hidden');
+    disp.innerHTML = `Patch removed: <strong>${fmtDT(rmDT)}</strong> &nbsp;|&nbsp; Elapsed: <strong>${days} days</strong> &nbsp;|&nbsp; Reapply deadline: <strong>${fmtDT(deadline)}</strong>`;
+    if (!isLate) {
+      renderResult('patch-result','no','Not a late restart — no action needed',[
+        ['ok', `Reapply before ${fmtDT(deadline)} — 8-day threshold not yet reached`],
+        ['ok','Keep new patch on until scheduled removal day']
+      ], 'HFI clock starts at moment of removal for the patch.');
+      return;
+    }
+    show('patch-upsi-field', true);
+    if (!togs['patch-upsi']) return;
+    const upsi = togs['patch-upsi'] === 'yes';
+    renderResult('patch-result', upsi ? 'consider' : 'no', upsi ? 'Consider EC' : 'EC not required',[
+      ['warn','Attach new patch as soon as possible'],
+      ['ok','Keep new patch on until scheduled removal day'],
+      ['warn','Use condoms or avoid sex until patch used for 7 consecutive days'],
+      ['warn','Consider follow-up pregnancy test']
+    ], `Late restart confirmed: ${days} days elapsed (threshold is 8 days).`);
+    return;
+  }
+
+  const week = val('patch-week');
+  if (!week) return;
+  if (sit === 'short-detach') {
+    renderResult('patch-result','no', week === '1' ? 'EC not required*' : 'EC not required**',[
+      ['ok','Attach new patch as soon as possible'],
+      ['ok','Keep new patch on until scheduled removal day'],
+      ['ok','No additional contraceptive precaution required']
+    ], week === '1' ? '*If correct use earlier in week 1 and 7 days prior to HFI.' : '**If correct use in the previous 7 days.');
+    return;
+  }
+  if (sit === 'long-detach') {
+    if (week === '1') {
+      show('patch-upsi-field', true);
+      if (!togs['patch-upsi']) return;
+      const upsi = togs['patch-upsi'] === 'yes';
+      renderResult('patch-result', upsi ? 'consider' : 'no', upsi ? 'Consider EC' : 'EC not required',[
+        ['warn','Attach new patch as soon as possible'],
+        ['ok','Keep new patch on until scheduled removal day'],
+        ['warn','Use condoms or avoid sex until new patch used for 7 consecutive days'],
+        ['warn','Consider follow-up pregnancy test']
+      ], 'Consider EC if UPSI during HFI or week 1.');
+    } else {
+      renderResult('patch-result','no','EC not required (if correct use previous 7 days)',[
+        ['warn','Attach new patch as soon as possible'],
+        ['ok','Keep new patch on until scheduled removal day'],
+        ['warn','If detachment ≥48h in the week before scheduled HFI — omit the HFI'],
+        ['warn','Use condoms or avoid sex until new patch used for 7 consecutive days']
+      ], null);
+    }
+  }
+}
+</script>
+</body>
+</html>
